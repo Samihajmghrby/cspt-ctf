@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+db
+*.db
+*.db-wal
+*.db-shm
+.git
+.gitignore
+.DS_Store
+/mnt
+test-results
+playwright-report
+*.zip

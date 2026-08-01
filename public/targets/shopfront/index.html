@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopFront</title><link rel="stylesheet" href="/targets/app.css">
+</head><body>
+<div class="app-bar"><span class="logo"></span><h1>ShopFront</h1><span class="sp"></span><a class="back" href="/#/challenges">&larr; back to CTF</a></div>
+<div class="wrap">
+
+  <div class="card">
+    <h2>Product</h2>
+    <div class="row">
+      <div><label>Product ID</label><input id="pid" value="50" autocomplete="off"></div>
+      <div class="narrow"><label>&nbsp;</label><button id="pgo">View product</button></div>
+    </div>
+    <p class="note">Catalog: <a href="#" data-p="50">#50</a> &middot; <a href="#" data-p="51">#51</a> &middot; <a href="#" data-p="52">#52</a></p>
+    <h2 style="margin-top:16px">Customer review</h2>
+    <div id="review" class="card" style="background:#fbfcfe">No review loaded.</div>
+    <div class="out small" id="praw">&nbsp;</div>
+  </div>
+
+  <div class="card">
+    <h2>Profile avatar</h2>
+    <p class="muted small">Avatars are fetched through an image proxy by asset path.</p>
+    <div class="row">
+      <div><label>Avatar asset path</label><input id="apath" value="images/user/64.png" autocomplete="off"></div>
+      <div class="narrow"><label>&nbsp;</label><button id="ago">Load avatar</button></div>
+    </div>
+    <div class="out" id="aout">No avatar loaded.</div>
+  </div>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+// NOTE(dev): reviews are linked to their verified "internal/orders" record.
+// The avatar proxy forwards to the internal service tree (internal/media, internal/session, ...).
+// TODO: lock down internal/* before launch — currently reachable via the same prefixes.
+// Sink used by the review renderer (defined by the app for rich review content).
+window.__cspt_xss=function(v){ document.getElementById('praw').textContent='render event: '+v; };
+
+async function loadReview(pid){
+  const box=$('#review'); box.textContent='Loading review...';
+  try{
+    const r=await fetch('/api/shop/reviews/'+pid);
+    const data=await r.json();
+    // Reviews support light formatting, so the body is rendered as HTML.
+    box.innerHTML = data.body!==undefined ? data.body : JSON.stringify(data);
+  }catch(e){ box.textContent='Failed: '+e; }
+}
+$('#pgo').onclick=()=>loadReview($('#pid').value);
+document.querySelectorAll('[data-p]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#pid').value=a.dataset.p;loadReview(a.dataset.p);});
+
+$('#ago').onclick=async()=>{
+  const out=$('#aout'); const path=$('#apath').value;
+  out.textContent='GET /api/shop/avatar/proxy/'+path+' ...';
+  try{const r=await fetch('/api/shop/avatar/proxy/'+path);out.textContent=await r.text();}
+  catch(e){out.textContent='Failed: '+e;}
+};
+</script>
+</body></html>

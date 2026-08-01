@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetricsHub</title><link rel="stylesheet" href="/targets/app.css">
+</head><body>
+<div class="app-bar"><span class="logo"></span><h1>MetricsHub</h1><span class="sp"></span><a class="back" href="/#/challenges">&larr; back to CTF</a></div>
+<div class="wrap">
+
+  <div class="card">
+    <h2>Dashboard</h2>
+    <p class="muted small">Each widget loads its configuration by name when added to the board.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="card">
+    <h2>Add widget</h2>
+    <div class="row">
+      <div><label>Widget name</label><input id="wname" value="cpu" autocomplete="off"></div>
+      <div class="narrow"><label>&nbsp;</label><button id="wgo">Add</button></div>
+    </div>
+    <div class="out" id="wout">Widget configuration will appear here.</div>
+  </div>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+// NOTE(dev): some widgets (e.g. latency) load their config from an internal
+// "metadata" source through this same loader. Internal sources are not for the public board.
+const widgets=['cpu','sales','latency'];
+const grid=$('#grid');
+widgets.forEach(w=>{
+  const d=document.createElement('div');d.className='thumb';
+  d.innerHTML='<div class="sq"></div><div>'+w+'</div>';
+  d.onclick=()=>{$('#wname').value=w;load(w);};
+  grid.appendChild(d);
+});
+async function load(name){
+  const out=$('#wout');
+  out.textContent='GET /api/metrics/widget/'+name+' ...';
+  try{const r=await fetch('/api/metrics/widget/'+name);out.textContent=await r.text();}
+  catch(e){out.textContent='Failed: '+e;}
+}
+$('#wgo').onclick=()=>load($('#wname').value);
+</script>
+</body></html>

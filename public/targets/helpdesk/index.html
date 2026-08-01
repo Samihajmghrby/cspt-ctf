@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helpdesk</title><link rel="stylesheet" href="/targets/app.css">
+</head><body>
+<div class="app-bar"><span class="logo"></span><h1>Helpdesk</h1><span class="sp"></span><a class="back" href="/#/challenges">&larr; back to CTF</a></div>
+<div class="wrap">
+
+  <div class="card">
+    <h2>Open a ticket</h2>
+    <div class="row">
+      <div><label>Ticket ID</label><input id="tid" value="1" autocomplete="off"></div>
+      <div class="narrow"><label>&nbsp;</label><button id="tgo">Open</button></div>
+    </div>
+    <p class="note">Recent: <a href="#" data-t="1">#1</a> &middot; <a href="#" data-t="2">#2</a> &middot; <a href="#" data-t="4">#4</a></p>
+    <div class="out" id="tout">Enter a ticket ID and press Open.</div>
+  </div>
+
+  <div class="card">
+    <h2>Search the knowledge base</h2>
+    <div class="row">
+      <div><label>Query</label><input id="sq" placeholder="e.g. vpn" autocomplete="off"></div>
+      <div class="narrow"><label>&nbsp;</label><button id="sgo">Search</button></div>
+    </div>
+    <div class="out" id="sout">Type a query and press Search.</div>
+  </div>
+
+  <div class="card">
+    <h2>Release notes</h2>
+    <div class="row">
+      <div><label>Note slug</label><input id="nslug" value="welcome" autocomplete="off"></div>
+      <div class="narrow"><label>&nbsp;</label><button id="ngo">Load</button></div>
+    </div>
+    <div class="out" id="nout">Load a note by its slug.</div>
+  </div>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+// NOTE(dev): ticket diagnostics come from the service "config" namespace.
+// Support tooling reads build/region from there during triage.
+// TODO: the KB "audit" index and the migrated "admin" notes area are internal-only;
+//       keep them out of the public UI until access control lands.
+async function show(el,url){
+  el.textContent='GET '+url+' ...';
+  try{const r=await fetch(url);const t=await r.text();el.textContent=t;}
+  catch(e){el.textContent='Request failed: '+e;}
+}
+// Ticket viewer.
+$('#tgo').onclick=()=>show($('#tout'),'/api/helpdesk/tickets/'+$('#tid').value);
+document.querySelectorAll('[data-t]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#tid').value=a.dataset.t;$('#tgo').click();});
+// KB search.
+$('#sgo').onclick=()=>{
+  const q=$('#sq').value;
+  show($('#sout'),'/api/helpdesk/search/'+q);
+};
+// Release notes — loads a note by slug.
+$('#ngo').onclick=()=>{
+  show($('#nout'),'/api/helpdesk/notes/'+$('#nslug').value);
+};
+</script>
+</body></html>

@@ -1,0 +1,25 @@
+services:
+  cspt-ctf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cspt-ctf:latest
+    container_name: cspt-ctf
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # The SQLite database lives on the persisted volume below.
+      CSPT_DB: /data/cspt.db
+      PORT: "3000"
+      # Override these in production. The entrypoint seeds this admin on first run.
+      CSPT_ADMIN_USER: admin
+      CSPT_ADMIN_PASS: admin12345
+      # Change this to a long random string in production; it signs session cookies.
+      CSPT_SECRET: change-me-in-production
+    volumes:
+      # Named volume keeps the database across `docker compose down` / restarts.
+      - cspt-data:/data
+
+volumes:
+  cspt-data:

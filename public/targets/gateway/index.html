@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service Gateway</title><link rel="stylesheet" href="/targets/app.css">
+</head><body>
+<div class="app-bar"><span class="logo"></span><h1>Service Gateway</h1><span class="sp"></span><a class="back" href="/#/challenges">&larr; back to CTF</a></div>
+<div class="wrap">
+
+  <div class="card">
+    <h2>Route status</h2>
+    <p class="muted small">Query a routed service by name to check its status.</p>
+    <div class="row">
+      <div><label>Route</label><input id="route" value="health" autocomplete="off"></div>
+      <div class="narrow"><label>&nbsp;</label><button id="go">Check</button></div>
+    </div>
+    <p class="note">Known routes: <a href="#" data-r="ping">ping</a> &middot; <a href="#" data-r="health">health</a></p>
+    <div class="out" id="out">Check a route to see its status.</div>
+  </div>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+// NOTE(dev): the router resolves names against the internal service registry at
+// "internal/services". That registry lists every routable service (auth, registry, vault...).
+async function check(route){
+  const out=$('#out');
+  const url='/api/gw/route/'+route;
+  out.textContent='GET '+url+' ...';
+  try{const r=await fetch(url);out.textContent=await r.text();}
+  catch(e){out.textContent='Failed: '+e;}
+}
+$('#go').onclick=()=>check($('#route').value);
+document.querySelectorAll('[data-r]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#route').value=a.dataset.r;check(a.dataset.r);});
+</script>
+</body></html>

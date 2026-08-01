@@ -1,0 +1,14 @@
+{
+  "name": "cspt-ctf",
+  "version": "1.0.0",
+  "description": "CSPT CTF — a competitive Client-Side Path Traversal capture-the-flag platform",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/index.js",
+    "init-db": "node server/initdb.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

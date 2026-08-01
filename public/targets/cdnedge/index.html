@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CDN Edge Console</title><link rel="stylesheet" href="/targets/app.css">
+</head><body>
+<div class="app-bar"><span class="logo"></span><h1>CDN Edge Console</h1><span class="sp"></span><a class="back" href="/#/challenges">&larr; back to CTF</a></div>
+<div class="wrap">
+
+  <div class="card">
+    <h2>Public asset preview</h2>
+    <p class="muted small">The edge serves public assets and remembers them for fast delivery.</p>
+    <div class="row">
+      <div><label>Asset name</label><input id="aname" value="banner" autocomplete="off"></div>
+      <div class="narrow"><label>&nbsp;</label><button id="ago">Fetch asset</button></div>
+    </div>
+    <div class="out" id="aout">Fetch a public asset to preview it.</div>
+  </div>
+
+  <div class="card">
+    <h2>Asset manifest</h2>
+    <p class="muted small">Assets known to this edge node.</p>
+    <div class="out" id="manifest">Loading manifest…</div>
+  </div>
+
+  <div class="card">
+    <h2>Edit request</h2>
+    <p class="muted small">Advanced: inspect or modify the exact request the preview sends.</p>
+    <div class="row">
+      <div><label>Request path</label><input id="rpath" value="/api/cache/asset/public/banner?key=banner" autocomplete="off"></div>
+      <div class="narrow"><label>&nbsp;</label><button id="rgo" class="ghost">Send</button></div>
+    </div>
+    <div class="out" id="rout">&nbsp;</div>
+  </div>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+// NOTE(dev): the edge keys its cache by ?key, but serves content from the path.
+// The preview builds the request from the asset name; the edge keys its cache by ?key.
+function buildUrl(name){ return '/api/cache/asset/public/'+name+'?key='+encodeURIComponent(name); }
+// Load and display the edge manifest so operators can see what this node serves.
+(async()=>{
+  try{const r=await fetch('/api/cache/');$('#manifest').textContent=await r.text();}
+  catch(e){$('#manifest').textContent='Failed to load manifest: '+e;}
+})();
+$('#ago').onclick=async()=>{
+  const out=$('#aout'); const name=$('#aname').value;
+  const url=buildUrl(name);
+  $('#rpath').value=url;
+  out.textContent='GET '+url+' ...';
+  try{const r=await fetch(url);out.textContent=await r.text();}
+  catch(e){out.textContent='Failed: '+e;}
+};
+$('#rgo').onclick=async()=>{
+  const out=$('#rout'); const url=$('#rpath').value;
+  out.textContent='GET '+url+' ...';
+  try{const r=await fetch(url);out.textContent=await r.text();}
+  catch(e){out.textContent='Failed: '+e;}
+};
+</script>
+</body></html>

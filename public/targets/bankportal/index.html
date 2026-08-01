@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BankPortal</title><link rel="stylesheet" href="/targets/app.css">
+</head><body>
+<div class="app-bar"><span class="logo"></span><h1>BankPortal</h1><span class="sp"></span><a class="back" href="/#/challenges">&larr; back to CTF</a></div>
+<div class="wrap">
+
+  <div class="card">
+    <h2>Account settings</h2>
+    <p class="muted small">Update a section of your profile. Changes are submitted with a request token.</p>
+    <div class="row">
+      <div><label>Section</label>
+        <select id="section">
+          <option value="contact">contact</option>
+          <option value="preferences">preferences</option>
+          <option value="notifications">notifications</option>
+        </select>
+      </div>
+      <div class="narrow"><label>&nbsp;</label><button id="save">Save changes</button></div>
+    </div>
+    <div class="out" id="out">Make a change and press Save.</div>
+    <p class="note">Custom section: <input id="custom" placeholder="(advanced) override section value" style="margin-top:6px" autocomplete="off"></p>
+  </div>
+
+  <div class="card">
+    <h2>Settings API</h2>
+    <p class="muted small">Profile service description (loaded from the settings API).</p>
+    <div class="out" id="apidoc">Loading…</div>
+  </div>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+// NOTE(dev): profile writes are CSRF-protected with this token. The internal
+// money-movement namespace shares the /api/bank prefix — see GET /api/bank/profile.
+// The app holds a per-session request token used when saving profile sections.
+const CSRF='profile-csrf-ok';
+// Show the settings API description so users can see available sections.
+(async()=>{
+  try{const r=await fetch('/api/bank/profile');$('#apidoc').textContent=await r.text();}
+  catch(e){$('#apidoc').textContent='Failed: '+e;}
+})();
+async function save(section){
+  const out=$('#out');
+  const url='/api/bank/profile/'+section;
+  out.textContent='POST '+url+' ...';
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'x-csrf-token':CSRF,'Content-Type':'application/json'},body:'{}'});
+    out.textContent=await r.text();
+  }catch(e){out.textContent='Failed: '+e;}
+}
+$('#save').onclick=()=>{
+  const custom=$('#custom').value.trim();
+  save(custom!==''?custom:$('#section').value);
+};
+</script>
+</body></html>
